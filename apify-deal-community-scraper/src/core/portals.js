@@ -54,8 +54,14 @@ function topCashback(id, country, base, currency) {
             // main block, which comes after the navigation banners that advertise other stores' rates.
             // The block can also advertise card or device promos ("$450 cash back"), so a percentage wins over
             // an earlier fixed amount; a fixed amount is used only when the store has no percentage rate.
+            // Since late 2026 the block says "Get up to 4% of the price back with our <store> Cash Back offers"
+            // and, on every store page, "Our average member earns over $450 Cash Back a year": that sentence
+            // is dropped, and "% of the price back" reads as "% cash back". A store page with no rate
+            // ("Get money back ... with over 7,000 merchants") gives no rate, not $450.
             const main = html.indexOf('merch-primary-slice');
-            const block = main === -1 ? '' : visibleText(html.slice(main, main + 30_000));
+            const block = (main === -1 ? '' : visibleText(html.slice(main, main + 30_000)))
+                .replace(/[^.!?]*\baverage member\b[^.!?]*[.!?]?/gi, ' ')
+                .replace(/%\s*of the (?:purchase |total )?price back/gi, '% Cash Back');
             const blockPercent = block.match(/(?:up to\s*)?\d+(?:\.\d+)?\s?%\s*(?:cash\s?back|cashback)/i)?.[0];
             const rate = findCashbackRate(meta(html, 'description') ?? '', currency)
                 ?? (blockPercent ? findCashbackRate(blockPercent, currency) : findCashbackRate(block, currency));

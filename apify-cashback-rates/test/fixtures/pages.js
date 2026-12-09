@@ -25,6 +25,20 @@ export const PAGES = {
 <div class="merch-primary-slice "><div class="merch-logged-out"><div class="merch-logged-out__section-wrap">
 <span class="merch-cashback">11% Cash Back</span></div></div></div>`,
     },
+    // Store pages as of December 2026 (logged out): the rate reads "% of the price back", and every page
+    // carries the site-wide "$450 Cash Back a year" line. Costco has no cashback, only the generic text.
+    'https://www.topcashback.com/apple/': {
+        html: `<meta name="description" content="Apple Store Cash Back discounts can be earned just by clicking through to Apple Store and then shopping exactly as you would normally on its website.">
+<title> Apple Store Offers, Cash Back, Discounts &amp; Coupons </title>
+<div class="nav-bar-premium-tenancy__offer"><p class="nav-bar-premium-tenancy__rate">Up to 8% Cash Back</p></div>
+<div class="merch-primary-slice "><div class="cb-btn-wrapper"><h2>Get up to 4% of the price back with our Apple Store Cash Back offers</h2>
+<p>Sign up for free and just shop at Apple Store as normal. Our average member earns over $450 Cash Back a year.</p></div></div>`,
+    },
+    'https://www.topcashback.com/costco/': {
+        html: `<title> Costco Offers, Cash Back, Discounts &amp; Coupons </title>
+<div class="merch-primary-slice "><h2>Get money back every time you shop with over 7,000 merchants</h2>
+<p>Sign up for free and just shop as normal. Our average member earns over $450 Cash Back a year.</p></div>`,
+    },
     'https://www.topcashback.com/asos/': { status: 404, html: '<title>TopCashback | Error</title>' },
     'https://www.topcashback.com/amazon/': {
         html: `<title> Amazon Devices Offers, Cash Back, Discounts &amp; Coupons </title>

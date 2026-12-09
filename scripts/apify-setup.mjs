@@ -14,7 +14,7 @@ const EXPECTED_ACCOUNT = 'Smart-Shopping-Data';
 const ACTORS = [
     {
         name: 'cashback-rate-comparison',
-        testInput: { merchants: ['Nike', 'ASOS', 'Amazon', 'Walmart', 'Best Buy', 'THE ICONIC', 'Marks & Spencer', 'Sephora'], includeNotListed: true },
+        testInput: { merchants: ['Nike', 'Apple', 'Costco', 'ASOS', 'Amazon', 'Walmart', 'Best Buy', 'THE ICONIC', 'Marks & Spencer', 'Sephora'], includeNotListed: true },
         printAllItems: true,
         maxItemChars: 600,
         listing: {
@@ -105,12 +105,7 @@ const ACTORS = [
     },
     {
         name: 'cashback-portal-probe',
-        // Where the "$450" on TopCashback US store pages comes from (reported as every store's rate).
-        testInput: { targets: [
-            { portal: 'tcb-us-apple-450', url: 'https://www.topcashback.com/apple/', compact: false, around: '450' },
-            { portal: 'tcb-us-apple-main', url: 'https://www.topcashback.com/apple/', compact: false, around: 'merch-primary-slice' },
-            { portal: 'tcb-us-costco-main', url: 'https://www.topcashback.com/costco/', compact: false, around: 'merch-primary-slice' },
-        ] },
+        testInput: {},
         printAllItems: true,
         maxItemChars: 9000,
     },

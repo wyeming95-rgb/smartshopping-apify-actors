@@ -21,6 +21,11 @@ test('TopCashback: rate from the meta description (UK/AU) or the store block (US
     assert.deepEqual([us.listed, us.merchantName, us.rate.rateText, us.rate.isUpTo], [true, 'Nike', '11%', false]);
     const amazon = portal('topcashback-us').parse(page('https://www.topcashback.com/amazon/'));
     assert.equal(amazon.rate.rateText, 'Up to 3%'); // not the $450 card promo above it
+    // "Our average member earns over $450 Cash Back a year" is on every page: never a store's rate.
+    const apple = portal('topcashback-us').parse(page('https://www.topcashback.com/apple/'));
+    assert.deepEqual([apple.merchantName, apple.rate.rateText, apple.rate.rateValue, apple.rate.isUpTo], ['Apple Store', 'up to 4%', 4, true]);
+    const costco = portal('topcashback-us').parse(page('https://www.topcashback.com/costco/'));
+    assert.deepEqual([costco.listed, costco.rate], [true, null]);
     const uk = portal('topcashback-uk').parse(page('https://www.topcashback.co.uk/asos/'));
     assert.deepEqual([uk.merchantName, uk.rate.rateValue], ['ASOS', 6]);
     const au = portal('topcashback-au').parse(page('https://www.topcashback.com.au/nike/'));
