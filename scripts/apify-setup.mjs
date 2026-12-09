@@ -105,7 +105,12 @@ const ACTORS = [
     },
     {
         name: 'cashback-portal-probe',
-        testInput: {},
+        // Where the "$450" on TopCashback US store pages comes from (reported as every store's rate).
+        testInput: { targets: [
+            { portal: 'tcb-us-apple-450', url: 'https://www.topcashback.com/apple/', compact: false, around: '450' },
+            { portal: 'tcb-us-apple-main', url: 'https://www.topcashback.com/apple/', compact: false, around: 'merch-primary-slice' },
+            { portal: 'tcb-us-costco-main', url: 'https://www.topcashback.com/costco/', compact: false, around: 'merch-primary-slice' },
+        ] },
         printAllItems: true,
         maxItemChars: 9000,
     },
