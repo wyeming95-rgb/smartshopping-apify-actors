@@ -1,0 +1,30 @@
+# Runs every Actor's tests on pull requests, without deploying anything (deploy-apify.yml deploys on push to main).
+name: test actors
+
+on:
+  pull_request:
+    paths:
+      - "apify-*/**"
+      - "shared/**"
+      - ".github/workflows/test.yml"
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        actor: [apify-portal-probe, apify-cashback-rates, apify-cashback-boost-monitor, apify-rakuten-scraper, apify-topcashback-scraper, apify-deal-community-scraper, apify-black-friday-tracker]
+    defaults:
+      run:
+        working-directory: ${{ matrix.actor }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm ci
+      - run: npm test

@@ -48,6 +48,11 @@ for (const merchant of names) {
     log.info(`${merchant}: ${results.filter((r) => r.listed && r.rate).length}/${portals.length} portals with a rate`);
 }
 
-await Actor.setValue('SUMMARY', { merchants: names.length, portals: portals.map((p) => p.id), ratesFound: charged, bestRate: best });
+// Portals that turned this run away (TopCashback UK and AU since December 2026) are named, not left as silent gaps.
+const unavailablePortals = check.blocked();
+if (Object.keys(unavailablePortals).length) {
+    await Actor.setStatusMessage(`Done, but no rates from ${Object.keys(unavailablePortals).join(', ')}: refusing automated requests right now.`);
+}
+await Actor.setValue('SUMMARY', { merchants: names.length, portals: portals.map((p) => p.id), ratesFound: charged, bestRate: best, unavailablePortals });
 log.info(`Done: ${charged} cashback rates for ${names.length} merchants.`);
 await Actor.exit();

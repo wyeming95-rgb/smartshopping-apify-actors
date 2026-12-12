@@ -54,3 +54,20 @@ test('pay-per-event: stops at the max total charge', () => {
     const { items } = runActor({ merchants: ['Nike', 'ASOS'] }, { ACTOR_TEST_PAY_PER_EVENT: 'true', ACTOR_MAX_TOTAL_CHARGE_USD: '1' });
     assert.equal(items.filter((i) => i.status === 'ok').length, 1);
 });
+
+test('TopCashback UK/AU refusing automated requests: error rows with the reason, asked once, named in SUMMARY', () => {
+    const hitsFile = join(mkdtempSync(join(tmpdir(), 'hits-')), 'hits');
+    const { items, summary } = runActor({ merchants: ['Nike', 'ASOS', 'THE ICONIC'], includeNotListed: true }, { MOCK_BLOCKED: 'UK,AU', MOCK_BLOCKED_HITS_FILE: hitsFile });
+    const blocked = items.filter((i) => i.portal === 'topcashback-uk' || i.portal === 'topcashback-au');
+    assert.equal(blocked.length, 6);
+    for (const row of blocked) {
+        assert.equal(row.status, 'error');
+        assert.match(row.error, /TopCashback (UK|AU) is refusing automated requests right now \(HTTP 403 "Having trouble accessing TopCashback\?"\)/);
+    }
+    assert.equal(readFileSync(hitsFile, 'utf8'), '2'); // one request per blocked site, not one per merchant and URL
+    assert.deepEqual(Object.keys(summary.unavailablePortals).sort(), ['topcashback-au', 'topcashback-uk']);
+    // Other portals are unaffected, and rows that were checked carry no error.
+    assert.equal(items.find((i) => i.portal === 'topcashback-us' && i.merchant === 'Nike').rateText, '11%');
+    assert.equal(items.find((i) => i.portal === 'rakuten-us' && i.merchant === 'Nike').error, null);
+    assert.equal(summary.bestRate.ASOS.AU.portal, 'shopback-au');
+});

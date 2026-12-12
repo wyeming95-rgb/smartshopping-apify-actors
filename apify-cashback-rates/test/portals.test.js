@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { PORTALS } from '../src/core/portals.js';
+import { PORTALS, blockedPage } from '../src/core/portals.js';
 import { PAGES } from './fixtures/pages.js';
 
 const portal = (id) => PORTALS.find((p) => p.id === id);
@@ -67,3 +67,11 @@ test('regressions from the first live run', () => {
     assert.deepEqual([ms.listed, ms.noCashback, ms.merchantName], [true, true, 'Marks & Spencer']);
 });
 
+
+test('blockedPage: TopCashback\'s 403 "Having trouble accessing" page, and nothing else', () => {
+    const wall = '<html lang="en-AU"><head><title>Having trouble accessing TopCashback?</title></head><body>We temporarily launched some additional security measures</body></html>';
+    assert.equal(blockedPage({ status: 403, html: wall }), 'Having trouble accessing TopCashback?');
+    assert.equal(blockedPage({ status: 200, html: wall }), null);
+    assert.equal(blockedPage({ status: 403, html: '<title>Forbidden</title>' }), null); // a plain 403 stays an ordinary fetch error
+    assert.equal(blockedPage({ status: 404, html: '<title>TopCashback | Error</title>' }), null);
+});

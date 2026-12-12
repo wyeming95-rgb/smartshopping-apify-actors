@@ -105,11 +105,7 @@ const ACTORS = [
     },
     {
         name: 'cashback-portal-probe',
-        // Why TopCashback UK and AU answer 403 to the Actors (Dec 2026): the visible text of the 403 page.
-        testInput: { targets: [
-            { portal: 'tcb-uk-asos', url: 'https://www.topcashback.co.uk/asos/', compact: false, around: 'utility-box__header"' },
-            { portal: 'tcb-au-nike', url: 'https://www.topcashback.com.au/nike/', compact: false, around: 'utility-box__header"' },
-        ] },
+        testInput: {},
         printAllItems: true,
         maxItemChars: 9000,
     },

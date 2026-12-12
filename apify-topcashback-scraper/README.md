@@ -60,7 +60,9 @@ One row per store and country:
 - `rateType` is `percent` (for example 7% back) or `fixed` (for example £20 back).
 - `isUpTo` is `true` when the rate is "up to": it depends on the product or category.
 
-The run's `SUMMARY` record counts the stores in each country's directory and lists the highest percentage rates found.
+The run's `SUMMARY` record counts the stores in each country's directory and lists the highest percentage rates found. A country that could not be checked carries an `unavailable` note saying why.
+
+**UK and AU (December 2026):** topcashback.co.uk and topcashback.com.au currently refuse automated requests with a "Having trouble accessing TopCashback?" page, which they describe as a temporary security measure. Until they lift it, a run checks the US only and says so in its status and `SUMMARY`; a run for UK or AU alone stops with that reason. You are not charged for stores that could not be checked.
 
 ## Pricing
 

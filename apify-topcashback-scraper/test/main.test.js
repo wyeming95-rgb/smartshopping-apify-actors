@@ -60,3 +60,25 @@ test('fails clearly when no store list can be loaded, and rejects unknown countr
     assert.notEqual(bad.status, 0);
     assert.match(bad.stderr, /Choose at least one country/);
 });
+
+test('UK and AU refusing automated requests: US only, said in SUMMARY; UK alone stops with the reason', () => {
+    const { status, items, summary } = runActor({ maxStores: 0 }, { MOCK_BLOCKED: 'UK,AU' });
+    assert.equal(status, 0);
+    assert.deepEqual(rows(items), ['US:Nike:6%:USD', 'US:Walmart:Up to 4%:USD']);
+    assert.match(summary.countries.UK.unavailable, /TopCashback UK is refusing automated requests right now \(HTTP 403 "Having trouble accessing TopCashback\?"\)/);
+    assert.match(summary.countries.AU.unavailable, /TopCashback AU is refusing/);
+    assert.equal(summary.countries.US.unavailable, undefined);
+
+    const ukOnly = runActor({ countries: ['UK'] }, { MOCK_BLOCKED: 'UK', APIFY_LOG_LEVEL: 'INFO' });
+    assert.notEqual(ukOnly.status, 0);
+    assert.match(ukOnly.stderr, /TopCashback UK is refusing automated requests right now/);
+});
+
+test('a site that starts refusing mid-run is not asked again', () => {
+    const hitsFile = join(mkdtempSync(join(tmpdir(), 'hits-')), 'hits');
+    const { status, items, summary } = runActor({ maxStores: 0, countries: ['UK', 'US'] }, { MOCK_BLOCKED: 'UK', MOCK_BLOCKED_PAGES_ONLY: '1', MOCK_BLOCKED_HITS_FILE: hitsFile });
+    assert.equal(status, 0);
+    assert.deepEqual(rows(items), ['US:Nike:6%:USD', 'US:Walmart:Up to 4%:USD']);
+    assert.match(summary.countries.UK.unavailable, /TopCashback UK is refusing/);
+    assert.equal(Number(readFileSync(hitsFile, 'utf8')) <= 4, true); // at most the requests already in flight, not one per store
+});

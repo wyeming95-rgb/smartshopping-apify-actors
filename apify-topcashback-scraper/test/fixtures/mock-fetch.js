@@ -21,8 +21,20 @@ const PAGES = {
     [`${AU}/about-blank/`]: '<title>TopCashback Australia | Page</title>',
 };
 
+// MOCK_BLOCKED=UK,AU: those sites answer every request with the 403 page TopCashback UK and AU have served
+// automated requests since December 2026. MOCK_BLOCKED_PAGES_ONLY keeps their sitemaps working, so the block
+// shows up on the store pages instead.
+const BLOCK_PAGE = '<!DOCTYPE html><html lang="en-GB"><head><title>Having trouble accessing TopCashback?</title></head><body><h1 class="utility-box__header">Having trouble accessing TopCashback?</h1><p>We temporarily launched some additional security measures to protect our members and our services.</p></body></html>';
+const blockedBases = (process.env.MOCK_BLOCKED ?? '').split(',').filter(Boolean).map((c) => ({ US, UK, AU })[c.trim().toUpperCase()]);
+let blockedHits = 0;
+
 globalThis.__cashbackFetchPage = async (url) => {
     if (process.env.MOCK_SITEMAPS_DOWN && url.endsWith('sitemap.xml')) return { url, finalUrl: url, status: 503, html: '' };
+    if (blockedBases.some((b) => url.startsWith(`${b}/`)) && !(process.env.MOCK_BLOCKED_PAGES_ONLY && url.endsWith('sitemap.xml'))) {
+        blockedHits++;
+        if (process.env.MOCK_BLOCKED_HITS_FILE) (await import('node:fs')).writeFileSync(process.env.MOCK_BLOCKED_HITS_FILE, String(blockedHits));
+        return { url, finalUrl: url, status: 403, html: BLOCK_PAGE };
+    }
     const page = PAGES[url];
     if (page === undefined) return { url, finalUrl: url, status: 404, html: '<title>TopCashback | Error</title>' };
     return typeof page === 'string' ? { url, finalUrl: url, status: 200, html: page } : { url, finalUrl: url, ...page };

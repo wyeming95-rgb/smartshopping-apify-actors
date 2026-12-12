@@ -55,9 +55,11 @@ One row per store per portal that carries it:
 
 - `rateType` is `percent` or `fixed`. Fixed amounts carry a `currency` (USD, GBP, AUD).
 - `isUpTo` marks "up to X%" rates, which vary by product category.
-- `status` is `ok`, `paused` (the portal lists the store but cashback is temporarily unavailable), `rate-not-found` or `not-listed`.
+- `status` is `ok`, `paused` (the portal lists the store but cashback is temporarily unavailable), `rate-not-found`, `not-listed` or `error` (the portal could not be checked; `error` says why).
 
-The `SUMMARY` record in the key-value store holds the best rate for each store in each country.
+The `SUMMARY` record in the key-value store holds the best rate for each store in each country, and `unavailablePortals` names any portal that could not be checked in that run.
+
+**TopCashback UK and AU (December 2026):** both sites currently refuse automated requests with a "Having trouble accessing TopCashback?" page, which they describe as a temporary security measure. Until they lift it, their rows come back as `error` with that reason, and you are not charged for them. TopCashback US and the other portals are not affected.
 
 ## Pricing
 

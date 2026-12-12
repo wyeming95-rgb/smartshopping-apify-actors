@@ -11,6 +11,21 @@ const visibleText = (html) => clean(html.replace(/<script[\s\S]*?<\/script>|<sty
 const notListed = { listed: false };
 
 /**
+ * A portal's own "you can't come in" page, or null. Since early December 2026 TopCashback UK and AU answer
+ * automated requests (Apify's servers and its datacenter proxy alike) with a 403 page titled "Having trouble
+ * accessing TopCashback?", which says they "temporarily launched some additional security measures". Such a
+ * page says nothing about the store, and every later request to that site gets the same answer.
+ */
+export function blockedPage({ status, html }) {
+    if (status !== 403) return null;
+    const t = clean(title(html ?? '') ?? '');
+    return /having trouble accessing/i.test(t) ? t : null;
+}
+
+/** What to tell users when a portal turns automated requests away. */
+export const blockedMessage = (portal, pageTitle) => `${portal.name} ${portal.country} is refusing automated requests right now (HTTP 403 "${pageTitle}"), so it was skipped. Its own site says the block is temporary.`;
+
+/**
  * Merchant name from the text before the rate, e.g. "Nike 8% Cash Back + Coupons" -> "Nike". Cuts at the rate followed
  * by "cash back", so names that start with a number survive ("100% Pure 2.5% Cash Back" -> "100% Pure").
  */
