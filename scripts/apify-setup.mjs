@@ -105,21 +105,11 @@ const ACTORS = [
     },
     {
         name: 'cashback-portal-probe',
-        // Why TopCashback UK and AU answer 403 to the Actors (Dec 2026): direct, then through Apify Proxy.
-        testInput: [
-            { targets: [
-            { portal: 'tcb-uk-asos', url: 'https://www.topcashback.co.uk/asos/', compact: false, head: 1500 },
-            { portal: 'tcb-au-nike', url: 'https://www.topcashback.com.au/nike/', compact: false, head: 1500 },
-            { portal: 'tcb-uk-sitemap', url: 'https://www.topcashback.co.uk/sitemap.xml', compact: false, head: 600 },
-            { portal: 'tcb-us-nike', url: 'https://www.topcashback.com/nike/', compact: true },
+        // Why TopCashback UK and AU answer 403 to the Actors (Dec 2026): the visible text of the 403 page.
+        testInput: { targets: [
+            { portal: 'tcb-uk-asos', url: 'https://www.topcashback.co.uk/asos/', compact: false, around: 'utility-box__header"' },
+            { portal: 'tcb-au-nike', url: 'https://www.topcashback.com.au/nike/', compact: false, around: 'utility-box__header"' },
         ] },
-            { useProxy: true, targets: [
-            { portal: 'tcb-uk-asos', url: 'https://www.topcashback.co.uk/asos/', compact: false, head: 1500 },
-            { portal: 'tcb-au-nike', url: 'https://www.topcashback.com.au/nike/', compact: false, head: 1500 },
-            { portal: 'tcb-uk-sitemap', url: 'https://www.topcashback.co.uk/sitemap.xml', compact: false, head: 600 },
-            { portal: 'tcb-us-nike', url: 'https://www.topcashback.com/nike/', compact: true },
-        ] },
-        ],
         printAllItems: true,
         maxItemChars: 9000,
     },
