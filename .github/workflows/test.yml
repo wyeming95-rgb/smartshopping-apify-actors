@@ -1,7 +1,14 @@
-# Runs every Actor's tests on pull requests, without deploying anything (deploy-apify.yml deploys on push to main).
+# Runs every Actor's tests on pull requests and on pushes to other branches, without deploying anything
+# (deploy-apify.yml tests and deploys on push to main).
 name: test actors
 
 on:
+  push:
+    branches-ignore: [main]
+    paths:
+      - "apify-*/**"
+      - "shared/**"
+      - ".github/workflows/test.yml"
   pull_request:
     paths:
       - "apify-*/**"
